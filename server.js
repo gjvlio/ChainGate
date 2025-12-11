@@ -1,0 +1,36 @@
+const express = require('express');
+const cors = require('cors');
+const dotenv = require('dotenv');
+const authRoutes = require('./routes/auth');
+const requireAuth = require('./middleware/requireAuth');
+
+// Load environment variables
+dotenv.config();
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+// Middleware
+app.use(cors());
+app.use(express.json());
+
+// Routes
+app.use('/api/auth', authRoutes);
+
+// Example Protected Route
+app.get('/api/protected', requireAuth, (req, res) => {
+  res.json({ 
+    message: 'You have accessed a protected route!', 
+    user: req.user 
+  });
+});
+
+// Health Check
+app.get('/', (req, res) => {
+  res.send('Decentralized Access Manager API is running');
+});
+
+// Start Server
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
