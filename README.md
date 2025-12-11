@@ -1,4 +1,4 @@
-# Decentralized Access Manager (Backend)
+# ChainGate (Backend)
 
 A secure, production-ready Node.js Express backend for a Decentralized Access Manager middleware. This system leverages **Sign-In with Ethereum (SIWE)** for authentication and includes an **AI-driven Security Engine** for anomaly detection.
 
