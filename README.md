@@ -23,20 +23,22 @@ A secure, production-ready Node.js Express backend for a Decentralized Access Ma
 *   **Cryptography**: ethers (v6), siwe
 *   **Auth**: JSON Web Tokens (jsonwebtoken)
 
-##  Project Structure
+## 📂 Project Structure
 
-`
- middleware/
-    requireAuth.js    # JWT Verification Middleware
- routes/
-    auth.js           # Auth Endpoints (Nonce & Verify)
- services/
-    aiSecurity.js     # Anomaly Detection Logic
- utils/
-    db.js             # Database & Redis Clients
- server.js             # Entry Point
- .env                  # Environment Variables
-`
+```
+├── middleware/
+│   └── requireAuth.js       # JWT Verification Middleware
+├── routes/
+│   └── auth.js              # Auth endpoints (Nonce, Verify)
+├── services/
+│   └── aiSecurity.js        # Anomaly Detection Engine (Bot, Geo-Velocity)
+├── utils/
+│   └── db.js                # Database & Cache Client Initialization
+├── .env.example             # Environment variables template
+├── .gitignore               # Git ignore rules
+├── package.json             # Dependencies
+└── server.js                # Main entry point
+```
 
 ##  Setup & Installation
 
@@ -109,3 +111,7 @@ The services/aiSecurity.js module evaluates every login attempt:
 1.  **Bot Detection**: If the time between GET /nonce and POST /verify is **< 100ms**, the request is blocked as a bot.
 2.  **Geo-Velocity**: Checks if the user logged in from a different IP/Country within an impossible timeframe (< 10 mins).
 3.  **New Device Check**: If an **Admin** logs in from a User-Agent never seen before for that wallet, the risk score increases significantly.
+
+## 📄 License
+
+This project is licensed under the MIT License.
