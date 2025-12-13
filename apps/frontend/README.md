@@ -1,73 +1,196 @@
-# React + TypeScript + Vite
+# ChainGate 🔗
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+> **A unified monorepo for the ChainGate platform.**
 
-Currently, two official plugins are available:
+![Project Status](https://img.shields.io/badge/status-active-success)
+![License](https://img.shields.io/badge/license-MIT-blue)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+---
 
-## React Compiler
+## 📖 About the Project
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+**ChainGate** is a **decentralized Web3 platform** focused on secure blockchain interactions, wallet-based authentication, and scalable on-chain/off-chain integrations.
 
-## Expanding the ESLint configuration
+This repository is a **monorepo** managed with a workspace-based tool (e.g., **Turborepo / Nx**). It contains frontend and backend applications, plus shared packages to enforce consistency and reduce duplication across the stack.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+---
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## 📂 Repository Structure
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+The project is organized to clearly separate concerns while still enabling shared code:
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```text
+chaingate/
+├── apps/
+│   ├── backend/        # Server-side API (Node.js / Express / NestJS)
+│   └── frontend/       # Client-side UI (Next.js / React)
+├── packages/           # Shared libraries used by all apps
+│   ├── config/         # Shared ESLint, TSConfig, Prettier configs
+│   └── shared-types/   # Shared TypeScript interfaces and DTOs
+├── docs/               # Architecture docs and diagrams
+├── package.json        # Root dependency management
+└── README.md           # Project overview
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+---
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## 🛠 Tech Stack
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Frontend
+
+* Framework: Next.js / React
+* State Management: Zustand / Redux
+* Styling: Tailwind CSS
+
+### Backend
+
+* Runtime / Framework: Node.js (Express or NestJS)
+* Database: PostgreSQL / MongoDB
+* ORM: Prisma / TypeORM
+
+### DevOps & Tooling
+
+* Monorepo Manager: Turborepo / Nx
+* Package Manager: pnpm (recommended)
+* Linting & Formatting: ESLint + Prettier
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+* Node.js **v18+**
+* pnpm or yarn (workspace support required)
+* Docker (only if running the database locally)
+
+---
+
+### Installation
+
+**1. Clone the repository**
+
+```bash
+git clone https://github.com/your-org/chaingate.git
+cd chaingate
 ```
+
+**2. Install dependencies (root)**
+
+This installs dependencies for all apps and packages.
+
+```bash
+# Using pnpm (recommended)
+pnpm install
+
+# Or npm
+npm install
+```
+
+**3. Environment setup**
+
+Duplicate the example environment files:
+
+```bash
+cp apps/backend/.env.example apps/backend/.env
+cp apps/frontend/.env.example apps/frontend/.env
+```
+
+---
+
+## 💻 Development Workflow
+
+We use unified root commands for consistency.
+
+| Command         | Description                            |
+| --------------- | -------------------------------------- |
+| `npm run dev`   | Starts frontend and backend together   |
+| `npm run build` | Builds all apps and shared packages    |
+| `npm run lint`  | Runs ESLint across the entire monorepo |
+| `npm run test`  | Runs unit tests for all projects       |
+
+**Tip:** You can work on a single app if needed:
+
+```bash
+cd apps/frontend
+npm run dev
+```
+
+---
+
+## 🛡️ Standards & Proper Things To Do
+
+These rules are not optional.
+
+---
+
+### 1. Branching Strategy
+
+We follow a **feature-branch workflow**:
+
+* `main` → Production-ready (protected)
+* `develop` → Integration branch
+* `feat/feature-name` → New features
+* `fix/bug-name` → Bug fixes
+
+❌ **Never push directly to `main`.** Always open a Pull Request.
+
+---
+
+### 2. Commit Convention
+
+We use **Conventional Commits**.
+
+Allowed types:
+
+* `feat` – New feature
+* `fix` – Bug fix
+* `docs` – Documentation only
+* `style` – Formatting only (no logic changes)
+* `refactor` – Code refactoring
+* `chore` – Tooling or config updates
+
+**Example:**
+
+```bash
+git commit -m "feat(backend): add user authentication endpoint"
+```
+
+---
+
+### 3. Dependency Management
+
+* **Root `package.json`**: tooling only (turbo, husky, prettier)
+* **App-level `package.json`**: app-specific dependencies
+
+Do not leak frontend dependencies into backend packages (or vice versa).
+
+---
+
+### 4. Code Quality
+
+* Run `npm run lint` before pushing
+* Prettier is mandatory (enable *Format on Save*)
+* Avoid circular dependencies between packages
+
+---
+
+## 🤝 Contributing
+
+1. Pick a task from Issues or the Kanban board
+2. Create a feature branch
+
+   ```bash
+   git checkout -b feat/amazing-feature
+   ```
+3. Commit following the conventions
+4. Push your branch
+
+   ```bash
+   git push origin feat/amazing-feature
+   ```
+5. Open a Pull Request targeting `develop`
+
+---
+
+If something here blocks development, fix the documentation first—then write code.
