@@ -98,7 +98,7 @@ lsof -i :6379   # Should be empty (or show redis-server)
 - [ ] typescript
 - [ ] vite
 
-**Verify:** After `npm install`, check `node_modules` folder exists in both backend and frontend
+**Verify:** After `pnpm install`, check `node_modules` folder exists in both backend and frontend
 
 ---
 
@@ -155,8 +155,8 @@ lsof -i :6379   # Should be empty (or show redis-server)
 ### Backend Startup
 ```bash
 cd apps/backend
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 ```
 Expected output:
 ```
@@ -170,8 +170,8 @@ Server running on port 3000
 ### Frontend Startup
 ```bash
 cd apps/frontend
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 ```
 Expected output:
 ```
@@ -259,7 +259,7 @@ If any step fails, check:
 
 1. **Port in use:** Kill process: `kill -9 <PID>`
 2. **Redis not running:** Start: `redis-server`
-3. **Dependencies missing:** Run `npm install`
+3. **Dependencies missing:** Run `pnpm install`
 4. **API not connecting:** Check backend console for errors
 5. **MetaMask issues:** Clear cache, refresh page
 

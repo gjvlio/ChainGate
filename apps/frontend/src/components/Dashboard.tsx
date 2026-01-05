@@ -7,6 +7,7 @@ import { SecurityFeed } from "./dashboard/SecurityFeed"
 import { UserManagement } from "./dashboard/UserManagement"
 import { RolesPermissions } from "./dashboard/RolesPermissions"
 import { ApiKeys } from "./dashboard/ApiKeys"
+import { MyApps } from "./dashboard/MyApps"
 import "../styles/dashboard-layout.css"
 
 export function Dashboard() {
@@ -24,6 +25,8 @@ export function Dashboard() {
         return <RolesPermissions />
       case "api-keys":
         return <ApiKeys />
+      case "my-apps":
+        return <MyApps />
       default:
         return <Overview />
     }

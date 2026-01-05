@@ -29,7 +29,7 @@ cd apps/backend
 
 ### 2.2 Install Dependencies
 ```bash
-npm install
+pnpm install
 ```
 This will install all required packages (express, cors, dotenv, siwe, jwt, etc.)
 
@@ -54,7 +54,7 @@ redis-server
 
 ### 2.4 Start Backend Server
 ```bash
-npm run dev
+pnpm run dev
 ```
 
 You should see:
@@ -75,7 +75,7 @@ cd apps/frontend
 
 ### 3.2 Install Dependencies
 ```bash
-npm install
+pnpm install
 ```
 
 ### 3.3 Verify Vite Config
@@ -91,7 +91,7 @@ This means all API calls are automatically forwarded to the backend.
 
 ### 3.4 Start Frontend Dev Server
 ```bash
-npm run dev
+pnpm run dev
 ```
 
 You should see:
@@ -180,8 +180,8 @@ All Dashboard data is fetched with JWT auth
 - Clear node_modules and try again:
   ```bash
   rm -rf node_modules
-  npm install
-  npm run dev
+  pnpm install
+  pnpm run dev
   ```
 
 ### API calls failing

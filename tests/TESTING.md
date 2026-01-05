@@ -30,17 +30,17 @@ Your security system now has:
 
 3. **Verify Redis:**
    \`\`\`powershell
-   npm run check-redis
+   pnpm run check-redis
    \`\`\`
 
 4. **Run Security Tests:**
    \`\`\`powershell
-   npm run test-security
+   pnpm run test-security
    \`\`\`
 
 5. **Run Full Test Suite:**
    \`\`\`powershell
-   npm test
+   pnpm test
    \`\`\`
 
 ---
@@ -63,8 +63,8 @@ Your security system now has:
 
 3. **Test:**
    \`\`\`powershell
-   npm run check-redis
-   npm run test-security
+   pnpm run check-redis
+   pnpm run test-security
    \`\`\`
 
 ---
@@ -84,8 +84,8 @@ Your security system now has:
 
 3. **Test:**
    \`\`\`powershell
-   npm run check-redis
-   npm run test-security
+   pnpm run check-redis
+   pnpm run test-security
    \`\`\`
 
 ---
@@ -94,11 +94,11 @@ Your security system now has:
 
 | Command | Description |
 |---------|-------------|
-| `npm run check-redis` | Verify Redis connection |
-| `npm run test-security` | Run all security tests |
-| `npm test` | Run both checks |
-| `npm start` | Start the server |
-| `npm run dev` | Start with auto-reload |
+| `pnpm run check-redis` | Verify Redis connection |
+| `pnpm run test-security` | Run all security tests |
+| `pnpm test` | Run both checks |
+| `pnpm start` | Start the server |
+| `ppnpm run dev` | Start with auto-reload |
 
 ---
 
@@ -385,7 +385,7 @@ docker exec chaingate-redis redis-cli GET "ratelimit:ip:127.0.0.1"
 docker exec chaingate-redis redis-cli FLUSHALL
 
 # 2. Start server
-npm run dev
+pnpm run dev
 
 # 3. In another PowerShell window, run tests
 # Test health
@@ -425,7 +425,7 @@ Based on test results:
 
 
 \`\`\`powershell
-npm run dev
+pnpm run dev
 \`\`\`
 
 ### 2. Get a nonce:
@@ -459,7 +459,7 @@ Verify the actual SIWE authentication flow works end-to-end:
 
 \`\`\`powershell
 # Start the server
-npm run dev
+pnpm run dev
 
 # In another terminal, test the authentication flow
 # Option A: Use the provided test-api.js script
@@ -704,8 +704,8 @@ DEPLOYMENT
 ## 📝 Next Steps
 
 1. ✅ Install Redis (Docker recommended)
-2. ✅ Run `npm run check-redis`
-3. ✅ Run `npm run test-security`
+2. ✅ Run `pnpm run check-redis`
+3. ✅ Run `pnpm run test-security`
 4. ✅ Update .env with your Supabase credentials
 5. ✅ Test with real wallet signatures
 6. ✅ Deploy to production with cloud Redis

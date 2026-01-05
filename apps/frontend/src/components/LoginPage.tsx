@@ -42,8 +42,13 @@ export function LoginPage({ onLoginSuccess }: { onLoginSuccess: () => void }) {
       const message = siweUtils.createSIWEMessage(address, nonce)
       const signature = await siweUtils.signMessage(message)
 
+      // Get flow_id from URL
+      const params = new URLSearchParams(window.location.search)
+      const flowId = params.get("flow_id")
+
       // Verify with backend
-      const { token, user } = await apiService.verify(message, signature)
+      const result = await apiService.verify(message, signature, flowId)
+      const { token, user } = result
 
       // Success!
       setState("successful")
@@ -51,6 +56,17 @@ export function LoginPage({ onLoginSuccess }: { onLoginSuccess: () => void }) {
 
       // Auto-navigate after success
       setTimeout(() => {
+        // Handle OAuth Redirect
+        if (result.auth_code && result.redirect_uri) {
+          const redirectUrl = new URL(result.redirect_uri)
+          redirectUrl.searchParams.set("code", result.auth_code)
+          if (result.state) {
+            redirectUrl.searchParams.set("state", result.state)
+          }
+          window.location.href = redirectUrl.toString()
+          return
+        }
+
         login(user.walletAddress, token, user.role)
         onLoginSuccess()
       }, 1500)

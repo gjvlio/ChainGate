@@ -1,13 +1,17 @@
 {
   "name": "decentralized-access-manager",
   "version": "1.0.0",
+  "private": true,
   "description": "Secure Node.js Express backend for Decentralized Access Manager",
   "main": "server.js",
   "scripts": {
     "check-redis": "node tests/check-redis.js",
-    "dev": "nodemon server.js",
+    "dev": "pnpm --filter @chaingate/backend dev & pnpm --filter @chaingate/frontend dev",
+    "dev:backend": "pnpm --filter @chaingate/backend dev",
+    "dev:frontend": "pnpm --filter @chaingate/frontend dev",
+    "build": "pnpm --filter @chaingate/frontend build",
     "start": "node server.js",
-    "test": "npm run check-redis && npm run test-security",
+    "test": "pnpm run check-redis && pnpm run test-security",
     "test-api": "node tests/test-api.js",
     "test-security": "node tests/test-security.js"
   },

@@ -1,4 +1,4 @@
 #!/bin/bash
 cd apps/backend
-npm install
-npm run dev
+pnpm install
+pnpm run dev

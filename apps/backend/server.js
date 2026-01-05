@@ -16,7 +16,10 @@ app.use(cors());
 app.use(express.json());
 
 // Routes
+// Routes
 app.use("/api/auth", authRoutes);
+app.use("/api/oauth", require("./routes/oauth"));
+app.use("/api/apps", require("./routes/apps"));
 
 // Example Protected Route
 app.get("/api/protected", requireAuth, (req, res) => {

@@ -7,15 +7,15 @@ A full-stack Web3 application for secure, blockchain-powered access management.
 ### Terminal 1 - Backend
 ```bash
 cd apps/backend
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 ```
 
 ### Terminal 2 - Frontend  
 ```bash
 cd apps/frontend
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 ```
 
 ### Browser
@@ -122,7 +122,7 @@ See `SYSTEM_CONNECTIONS_VERIFIED.md` for detailed verification.
 
 ### Frontend won't start
 - Check port 5173 is free
-- Clear cache: `rm -rf node_modules && npm install`
+- Clear cache: `rm -rf node_modules && pnpm install`
 
 ### MetaMask not working
 - Install MetaMask browser extension

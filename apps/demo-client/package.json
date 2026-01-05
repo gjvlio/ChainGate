@@ -1,0 +1,15 @@
+{
+    "name": "demo-client",
+    "version": "1.0.0",
+    "description": "A simple client app to demonstrate ChainGate OAuth",
+    "main": "server.js",
+    "scripts": {
+        "start": "node server.js"
+    },
+    "dependencies": {
+        "axios": "^1.6.2",
+        "cookie-parser": "^1.4.6",
+        "dotenv": "^16.3.1",
+        "express": "^4.18.2"
+    }
+}

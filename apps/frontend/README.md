@@ -69,13 +69,13 @@ apps/frontend/
 
 ```bash
 cd apps/frontend
-npm install
+pnpm install
 ```
 
 ### Development
 
 ```bash
-npm run dev
+pnpm run dev
 ```
 
 The app will be available at `http://localhost:5173` with API requests proxied to `http://localhost:3000`.
@@ -83,7 +83,7 @@ The app will be available at `http://localhost:5173` with API requests proxied t
 ### Build
 
 ```bash
-npm run build
+pnpm run build
 ```
 
 Outputs optimized build to `dist/` directory.

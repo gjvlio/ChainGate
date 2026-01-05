@@ -14,6 +14,7 @@ export function Sidebar({ activeMenu, onMenuChange }: SidebarProps) {
     { id: "user-management", icon: "👥", label: "User Management" },
     { id: "roles-permissions", icon: "🔐", label: "Roles and Permissions" },
     { id: "api-keys", icon: "🔑", label: "API Keys" },
+    { id: "my-apps", icon: "🚀", label: "My Apps" },
   ]
 
   return (

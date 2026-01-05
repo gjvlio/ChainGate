@@ -12,11 +12,18 @@ export const apiService = {
   verify: async (
     message: string,
     signature: string,
-  ): Promise<{ token: string; user: { walletAddress: string; role: string } }> => {
+    flow_id?: string | null,
+  ): Promise<{
+    token: string;
+    user: { walletAddress: string; role: string };
+    auth_code?: string;
+    redirect_uri?: string;
+    state?: string;
+  }> => {
     const response = await fetch(`${API_BASE}/auth/verify`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message, signature }),
+      body: JSON.stringify({ message, signature, flow_id }),
     })
     if (!response.ok) {
       const error = await response.json()

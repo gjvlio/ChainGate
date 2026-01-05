@@ -17,7 +17,7 @@ router.get('/nonce', async (req, res) => {
     const nonce = generateNonce();
     const ip = getIp(req);
     const key = `nonce:${ip}`;
-    
+
     // Store nonce and generation timestamp
     const data = JSON.stringify({
       nonce,
@@ -61,7 +61,7 @@ router.post('/verify', async (req, res) => {
     // 2. Verify SIWE Message and Signature
     let SIWEObject = new SiweMessage(message);
     const { data: fields } = await SIWEObject.verify({ signature, nonce: storedNonce });
-    
+
     // If verify throws, it goes to catch block. If it returns, it's valid.
     // fields.address is the recovered wallet address.
     const walletAddress = fields.address;
@@ -79,18 +79,15 @@ router.post('/verify', async (req, res) => {
         timestamp: new Date().toISOString()
       });
 
-      return res.status(403).json({ 
-        error: 'Login blocked by security system', 
-        reasons: securityCheck.reasons 
+      return res.status(403).json({
+        error: 'Login blocked by security system',
+        reasons: securityCheck.reasons
       });
     }
 
     // 4. Security Pass - Proceed to Login
-    
-    // Upsert user (create if not exists, update last_login)
-    // First check if user exists to preserve role, or use upsert with ignoreDuplicates for role?
-    // We want to update last_login, but keep role.
-    // Supabase upsert:
+
+    // Upsert user
     const { data: existingUser } = await supabase
       .from('users')
       .select('*')
@@ -105,7 +102,6 @@ router.post('/verify', async (req, res) => {
         .update({ last_login: new Date().toISOString() })
         .eq('wallet_address', walletAddress);
     } else {
-      // Create new user
       await supabase
         .from('users')
         .insert({
@@ -125,25 +121,60 @@ router.post('/verify', async (req, res) => {
       timestamp: new Date().toISOString()
     });
 
-    // Delete nonce from Redis to prevent replay (optional but good practice)
+    // Delete nonce
     await redis.del(key);
 
-    // 5. Generate JWT
+    // 5. Generate JWT (Session Token for ChainGate Dashboard)
     const token = jwt.sign(
       { walletAddress, role },
       process.env.JWT_SECRET,
       { expiresIn: '1d' }
     );
 
-    res.status(200).json({ 
-      token, 
+    // --- OAuth Integration Start ---
+    const { flow_id } = req.body;
+    let oauthResult = {};
+
+    if (flow_id) {
+      // Check if this is part of an OAuth flow
+      const flowKey = `oauth_flow:${flow_id}`;
+      const flowDataStr = await redis.get(flowKey);
+
+      if (flowDataStr) {
+        const flowData = JSON.parse(flowDataStr);
+        const authCode = require('crypto').randomBytes(16).toString('hex');
+
+        // Store Code mapping to user and OAuth params
+        // TTL 10 mins
+        await redis.set(`oauth_code:${authCode}`, JSON.stringify({
+          wallet_address: walletAddress,
+          client_id: flowData.client_id,
+          redirect_uri: flowData.redirect_uri,
+          scope: 'profile'
+        }), 'EX', 600);
+
+        // Delete flow_id (consumed)
+        await redis.del(flowKey);
+
+        oauthResult = {
+          auth_code: authCode,
+          redirect_uri: flowData.redirect_uri,
+          state: flowData.state
+        };
+      }
+    }
+    // --- OAuth Integration End ---
+
+    res.status(200).json({
+      token,
       user: { walletAddress, role },
-      securityStatus: securityCheck.status
+      securityStatus: securityCheck.status,
+      ...oauthResult
     });
 
   } catch (error) {
     console.error('Verification Error:', error);
-    
+
     // Log generic failure if we have enough info (e.g. if SIWE parsing worked but verification failed)
     // For now, just return 401
     res.status(401).json({ error: 'Authentication failed', details: error.message });

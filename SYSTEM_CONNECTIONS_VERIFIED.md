@@ -189,7 +189,7 @@ Keys stored:
 
 ### Test Backend
 ```bash
-1. Start backend: cd apps/backend && npm run dev
+1. Start backend: cd apps/backend && pnpm run dev
 2. Test health: curl http://localhost:3000
 3. Test nonce: curl http://localhost:3000/api/auth/nonce
 4. Should return: {"nonce":"..."}
@@ -197,7 +197,7 @@ Keys stored:
 
 ### Test Frontend
 ```bash
-1. Start frontend: cd apps/frontend && npm run dev
+1. Start frontend: cd apps/frontend && pnpm run dev
 2. Open: http://localhost:5173
 3. Check browser console for any errors
 4. Click "Connect Wallet"
