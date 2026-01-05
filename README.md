@@ -1,148 +1,206 @@
-# ChainGate - Decentralized Access Manager
+# ChainGate - Passwordless OAuth 2.0 Middleware
 
-A full-stack Web3 application for secure, blockchain-powered access management.
+A secure, passwordless authentication middleware using Ethereum wallets and an AI-driven security engine. ChainGate enables developers to integrate blockchain-based authentication into their applications via OAuth 2.0.
 
-## Quick Start (After Extracting ZIP)
+## Features
 
-### Terminal 1 - Backend
+- ✅ **OAuth 2.0 Authorization Server** - Full OAuth 2.0 implementation for third-party apps
+- ✅ **Sign-In with Ethereum (SIWE)** - Passwordless authentication using wallet signatures
+- ✅ **AI Security Engine** - Real-time threat detection and bot prevention
+- ✅ **Developer Dashboard** - Manage OAuth applications and view security analytics
+- ✅ **Demo Client** - Example integration for testing the OAuth flow
+- ✅ **Real-time Analytics** - Security feed with blocked attempts and threat metrics
+
+## Quick Start
+
+### Prerequisites
+
+- Node.js 18+ installed
+- `pnpm` package manager
+- Redis running locally (`redis-server`)
+- Supabase account with database configured
+- MetaMask browser extension
+
+### 1. Install Dependencies
+
+```bash
+pnpm install
+```
+
+### 2. Configure Environment
+
+Create `apps/backend/.env`:
+```env
+SUPABASE_URL=your_supabase_url
+SUPABASE_SERVICE_KEY=your_service_key
+REDIS_URL=redis://localhost:6379
+JWT_SECRET=your_jwt_secret
+FRONTEND_URL=http://localhost:5173
+```
+
+### 3. Setup Database
+
+Run this SQL in your Supabase SQL Editor:
+
+```sql
+CREATE TABLE IF NOT EXISTS applications (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    client_id TEXT UNIQUE NOT NULL,
+    client_secret TEXT NOT NULL,
+    name TEXT NOT NULL,
+    redirect_uris TEXT[] NOT NULL,
+    owner_wallet TEXT NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX idx_applications_client_id ON applications(client_id);
+```
+
+### 4. Start Services
+
+**Terminal 1 - Backend:**
 ```bash
 cd apps/backend
-pnpm install
-pnpm run dev
+pnpm start
 ```
 
-### Terminal 2 - Frontend  
+**Terminal 2 - Frontend:**
 ```bash
 cd apps/frontend
-pnpm install
-pnpm run dev
+pnpm dev
 ```
 
-### Browser
+**Frontend:** http://localhost:5173
+
+## OAuth Flow Guide
+
+### Register Your Application
+
+1. Go to **ChainGate Dashboard** (http://localhost:5173/admin)
+2. Sign in with your Ethereum wallet
+3. Navigate to **My Apps** in the sidebar
+4. Click **Create New Application**
+5. Enter:
+   - **Name**: Your app name (e.g., "Demo Shop")
+   - **Redirect URI**: Your callback URL (e.g., `http://localhost:4000/callback`)
+6. Copy the **Client ID** and **Client Secret**
+
+### Test OAuth Flow with Demo Client
+
+1. Configure the demo client:
+   ```bash
+   cd apps/demo-client
+   cp .env.example .env
+   # Edit .env with your Client ID and Secret
+   ```
+
+2. Start the demo client:
+   ```bash
+   pnpm install
+   pnpm start
+   ```
+
+3. Visit http://localhost:4000
+4. Click "Login with ChainGate"
+5. Authorize with your wallet
+6. Get redirected back with your profile!
+
+## Security System
+
+### Test the AI Security Engine
+
+Run the attack simulation to see security features in action:
+
+```bash
+node apps/backend/scripts/simulate-attack.js
 ```
-http://localhost:5173
-```
 
-**Complete detailed instructions:** See `STEP_BY_STEP_RUN.md`
+This will:
+- Create a legitimate user registration
+- Simulate a bot attack with malicious User-Agent
+- Get blocked by the security system
+- Log the event in the dashboard
 
----
-
-## What's Included
-
-### Backend (Express.js)
-- SIWE (Sign-In with Ethereum) authentication
-- JWT token generation and validation
-- Supabase user management
-- Redis session caching
-- AI security risk detection
-- Fully configured .env with credentials
-
-### Frontend (React + TypeScript)
-- Professional login page with 5 authentication states
-- Admin dashboard with real-time monitoring
-- Security event feed and user management
-- Responsive design matching Figma specifications
-- Vite build tool with API proxy configured
-
-### Database
-- Supabase PostgreSQL (users, login logs)
-- Redis for caching and nonce storage
-
----
-
-## Authentication Flow
-
-1. User connects wallet (MetaMask)
-2. Frontend requests nonce from backend
-3. User signs message with private key
-4. Backend verifies signature (SIWE)
-5. Backend performs security check
-6. JWT token issued
-7. Dashboard access granted
-
----
+Check your **Dashboard → Security Feed** to see the blocked attempt!
 
 ## Project Structure
 
 ```
 apps/
-├── backend/          # Express API server
-│   ├── routes/       # API endpoints
-│   ├── middleware/   # Auth middleware
-│   ├── services/     # Security, AI checks
-│   ├── utils/        # DB, Redis, utilities
-│   ├── .env          # Configuration (ready to use)
-│   └── server.js     # Entry point
+├── backend/              # Express.js OAuth server
+│   ├── routes/
+│   │   ├── auth.js      # SIWE authentication
+│   │   ├── oauth.js     # OAuth 2.0 endpoints
+│   │   ├── apps.js      # Application management
+│   │   └── analytics.js # Dashboard analytics
+│   ├── services/
+│   │   └── aiSecurity.js # AI threat detection
+│   └── scripts/
+│       └── simulate-attack.js # Security testing
 │
-└── frontend/         # React application
-    ├── src/
-    │   ├── components/  # UI components
-    │   ├── context/     # Auth state
-    │   ├── utils/       # API client, SIWE
-    │   └── styles/      # CSS files
-    ├── vite.config.ts   # Build configuration
-    └── package.json
+├── frontend/             # React dashboard
+│   └── src/
+│       └── components/
+│           ├── LoginPage.tsx
+│           └── dashboard/
+│               ├── Overview.tsx
+│               ├── MyApps.tsx
+│               └── SecurityFeed.tsx
+│
+└── demo-client/          # OAuth integration example
+    └── server.js         # Express demo app
 ```
 
----
+## API Endpoints
 
-## Features
+### OAuth 2.0
+- `GET /api/oauth/authorize` - Initiate OAuth flow
+- `POST /api/oauth/token` - Exchange code for token
+- `GET /api/oauth/userinfo` - Get user profile
 
-- ✅ Web3 authentication (SIWE + MetaMask)
-- ✅ JWT token management
-- ✅ Real-time security monitoring
-- ✅ User role management
-- ✅ API key management
-- ✅ Audit logs
-- ✅ Risk scoring and AI detection
-- ✅ Responsive design
-- ✅ Type-safe (TypeScript)
-- ✅ Production-ready
+### Authentication
+- `GET /api/auth/nonce` - Get signing nonce
+- `POST /api/auth/verify` - Verify SIWE signature
 
----
+### Application Management
+- `GET /api/apps` - List your apps
+- `POST /api/apps` - Register new app
 
-## System Verification
+### Analytics
+- `GET /api/analytics/overview` - Dashboard stats
+- `GET /api/analytics/feed` - Security event logs
 
-All systems are connected and ready:
-- ✅ Backend configured with Supabase & Redis
-- ✅ Frontend connected to backend via API proxy
-- ✅ Authentication flow complete
-- ✅ Database integration verified
-- ✅ Environment variables set
+## Tech Stack
 
-See `SYSTEM_CONNECTIONS_VERIFIED.md` for detailed verification.
-
----
+- **Backend**: Express.js, Node.js
+- **Frontend**: React, TypeScript, Vite
+- **Database**: Supabase (PostgreSQL)
+- **Cache**: Redis
+- **Auth**: SIWE (Sign-In with Ethereum)
+- **Web3**: ethers.js
+- **Security**: Custom AI risk scoring engine
 
 ## Troubleshooting
 
 ### Backend won't start
-- Make sure Redis is running: `redis-server`
-- Check port 3000 is free
+- Ensure Redis is running: `redis-server`
+- Check Supabase credentials in `.env`
+- Verify port 3000 is available
 
 ### Frontend won't start
-- Check port 5173 is free
+- Check port 5173 is available
 - Clear cache: `rm -rf node_modules && pnpm install`
 
-### MetaMask not working
+### OAuth flow fails
+- Verify redirect URI matches exactly (including protocol and port)
+- Check Client ID and Secret are correct
+- Ensure backend is running and accessible
+
+### MetaMask not connecting
 - Install MetaMask browser extension
-- Refresh page
+- Refresh the page
 - Check browser console for errors
 
----
+## License
 
-## Next Steps
-
-1. Extract ZIP file
-2. Follow `STEP_BY_STEP_RUN.md`
-3. Test with MetaMask wallet
-4. Monitor dashboard
-5. Deploy to production
-
----
-
-## Support
-
-For detailed setup instructions, see:
-- `STEP_BY_STEP_RUN.md` - Complete installation guide
-- `SYSTEM_CONNECTIONS_VERIFIED.md` - Technical verification
+MIT

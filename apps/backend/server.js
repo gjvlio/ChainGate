@@ -20,6 +20,7 @@ app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/oauth", require("./routes/oauth"));
 app.use("/api/apps", require("./routes/apps"));
+app.use("/api/analytics", require("./routes/analytics"));
 
 // Example Protected Route
 app.get("/api/protected", requireAuth, (req, res) => {

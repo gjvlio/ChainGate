@@ -8,8 +8,6 @@ import { apiService } from "../utils/api"
 export function useAuth() {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-
   // Check if user has valid token on mount
   useEffect(() => {
     const token = apiService.getToken()
@@ -40,5 +38,5 @@ export function useAuth() {
 
   const isAdmin = (): boolean => user?.role === "admin"
 
-  return { user, loading, error, login, logout, isAdmin }
+  return { user, loading, login, logout, isAdmin }
 }

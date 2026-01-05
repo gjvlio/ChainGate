@@ -1,12 +1,50 @@
+import { useEffect, useState } from "react"
+import { apiService } from "../../utils/api"
 import "../../styles/overview.css"
 
+interface AnalyticsData {
+  stats: {
+    label: string
+    value: string | number
+    change: string
+    icon: string
+  }[]
+  chartData: {
+    blocked: number
+    success: number
+    total: number
+  }
+}
+
 export function Overview() {
-  const stats = [
-    { label: "Total Users", value: "352", change: "6% this week", icon: "👤" },
-    { label: "Active Sessions", value: "89", change: "60 min AVGs", icon: "🔄" },
-    { label: "Flagged Login Attempts", value: "7", change: "Last 24 hours", icon: "🚩" },
-    { label: "Avg Risk Score", value: "3.5", change: "AI Analysis", icon: "⚠️" },
-  ]
+  const [data, setData] = useState<AnalyticsData | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const result = await apiService.getAnalytics()
+        setData(result)
+      } catch (error) {
+        console.error("Failed to load analytics", error)
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchData()
+  }, [])
+
+  if (loading) {
+    return <div className="overview-page"><div className="page-header"><h1>Loading analytics...</h1></div></div>
+  }
+
+  const stats = data?.stats || []
+  const chart = data?.chartData || { blocked: 0, success: 0, total: 0 }
+
+  // Simple calculation for risk trend visualization based on blocked/success ratio
+  // In a real chart we'd map over time series
+  const blockedPct = chart.total > 0 ? (chart.blocked / chart.total) * 100 : 0
+  const successPct = chart.total > 0 ? (chart.success / chart.total) * 100 : 0
 
   return (
     <div className="overview-page">
@@ -29,28 +67,17 @@ export function Overview() {
 
       <div className="charts-section">
         <div className="chart-container">
-          <h3>Risk Severity Trends</h3>
-          <div className="chart-placeholder">
-            <svg viewBox="0 0 400 200" className="simple-chart">
-              <polyline
-                points="0,150 50,100 100,120 150,80 200,90 250,60 300,70 350,40 400,50"
-                fill="none"
-                stroke="#00ff88"
-                strokeWidth="2"
-              />
-              <polyline
-                points="0,160 50,140 100,150 150,130 200,140 250,120 300,130 350,110 400,120"
-                fill="none"
-                stroke="#ff6b00"
-                strokeWidth="2"
-              />
-              <polyline
-                points="0,170 50,160 100,165 150,155 200,160 250,150 300,155 350,145 400,150"
-                fill="none"
-                stroke="#ff0066"
-                strokeWidth="2"
-              />
-            </svg>
+          <h3>Security Status (24h)</h3>
+          <div className="chart-placeholder" style={{ display: 'flex', gap: '20px', alignItems: 'flex-end', height: '150px', padding: '20px' }}>
+            <div style={{ width: '40%', height: `${successPct}%`, minHeight: '10%', background: '#00ff88', borderRadius: '4px 4px 0 0', position: 'relative' }}>
+              <span style={{ position: 'absolute', top: '-25px', width: '100%', textAlign: 'center' }}>Safe</span>
+            </div>
+            <div style={{ width: '40%', height: `${Math.max(blockedPct, 2)}%`, minHeight: '10%', background: '#ff3366', borderRadius: '4px 4px 0 0', position: 'relative' }}>
+              <span style={{ position: 'absolute', top: '-25px', width: '100%', textAlign: 'center' }}>Blocked</span>
+            </div>
+          </div>
+          <div style={{ textAlign: 'center', marginTop: '10px', color: '#888' }}>
+            {chart.blocked} threats blocked out of {chart.total} attempts
           </div>
         </div>
 
@@ -59,21 +86,10 @@ export function Overview() {
           <div className="pie-chart">
             <svg viewBox="0 0 200 200" className="pie">
               <circle cx="100" cy="100" r="80" fill="#3366ff" />
-              <circle cx="100" cy="100" r="80" fill="#ff3366" opacity="0.3" />
-              <circle cx="100" cy="100" r="80" fill="#00ff88" opacity="0.2" />
             </svg>
             <div className="pie-legend">
               <div>
-                <span style={{ backgroundColor: "#3366ff" }}></span> MetaMask
-              </div>
-              <div>
-                <span style={{ backgroundColor: "#ff3366" }}></span> Rainbow Wallet
-              </div>
-              <div>
-                <span style={{ backgroundColor: "#00ff88" }}></span> Coinbase
-              </div>
-              <div>
-                <span style={{ backgroundColor: "#ffcc00" }}></span> Others
+                <span style={{ backgroundColor: "#3366ff" }}></span> MetaMask (100%)
               </div>
             </div>
           </div>

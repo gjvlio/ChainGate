@@ -18,13 +18,11 @@ const WALLET_OPTIONS = [
 export function LoginPage({ onLoginSuccess }: { onLoginSuccess: () => void }) {
   const { login } = useAuth()
   const [state, setState] = useState<LoginState>("auth-server")
-  const [selectedWallet, setSelectedWallet] = useState<string | null>(null)
-  const [walletAddress, setWalletAddress] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const handleConnectWallet = async (walletId: string) => {
-    setSelectedWallet(walletId)
+  const handleConnectWallet = async (_walletId: string) => {
+    // Simulated wallet connection logic would go here
     setState("verifying")
     setLoading(true)
     setError(null)
@@ -35,7 +33,6 @@ export function LoginPage({ onLoginSuccess }: { onLoginSuccess: () => void }) {
 
       // Connect wallet
       const address = await siweUtils.connectWallet()
-      setWalletAddress(address)
 
       // Get nonce and sign message
       const { nonce } = await apiService.getNonce()
@@ -87,8 +84,6 @@ export function LoginPage({ onLoginSuccess }: { onLoginSuccess: () => void }) {
 
   const handleRetry = () => {
     setState("auth-server")
-    setSelectedWallet(null)
-    setWalletAddress(null)
     setError(null)
   }
 
