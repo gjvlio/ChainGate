@@ -1,5 +1,6 @@
 // SIWE (Sign-In with Ethereum) utilities
 import { BrowserProvider } from "ethers"
+import { SiweMessage } from "siwe"   // ✅ add this
 
 export const siweUtils = {
   connectWallet: async (): Promise<string> => {
@@ -22,8 +23,21 @@ export const siweUtils = {
     return await signer.signMessage(message)
   },
 
-  // Helper to create SIWE message (would be created by backend typically)
+  // ✅ Use official SIWE format compatible with backend
   createSIWEMessage: (address: string, nonce: string, chainId = 1): string => {
-    return `Sign in with Ethereum\n\nWallet address:\n${address}\n\nNonce:\n${nonce}\n\nChain ID:\n${chainId}`
+    const domain = window.location.host
+    const origin = window.location.origin
+
+    const siwe = new SiweMessage({
+      domain,
+      address,
+      statement: "Sign in with Ethereum to ChainGate.",
+      uri: origin,
+      version: "1",
+      chainId,
+      nonce,
+    })
+
+    return siwe.prepareMessage()
   },
 }
