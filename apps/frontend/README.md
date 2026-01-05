@@ -1,196 +1,174 @@
-# ChainGate 🔗
+# ChainGate Frontend
 
-> **A unified monorepo for the ChainGate platform.**
+A React + TypeScript frontend for the ChainGate decentralized access management platform. Built with Vite and integrated with Web3 wallet authentication using Sign-In with Ethereum (SIWE).
 
-![Project Status](https://img.shields.io/badge/status-active-success)
-![License](https://img.shields.io/badge/license-MIT-blue)
+## Features
 
----
+- **Wallet Authentication**: Connect MetaMask or any EIP-1193 compatible wallet
+- **SIWE Integration**: Cryptographically secure Sign-In with Ethereum flow
+- **Admin Dashboard**: Monitor security events and manage users with role-based access control
+- **Role Management**: Promote/demote users between admin and user roles
+- **Security Monitoring**: Real-time security event feed with threat detection status
+- **Responsive Design**: Mobile-first design that works on all devices
 
-## 📖 About the Project
+## Project Structure
 
-**ChainGate** is a **decentralized Web3 platform** focused on secure blockchain interactions, wallet-based authentication, and scalable on-chain/off-chain integrations.
-
-This repository is a **monorepo** managed with a workspace-based tool (e.g., **Turborepo / Nx**). It contains frontend and backend applications, plus shared packages to enforce consistency and reduce duplication across the stack.
-
----
-
-## 📂 Repository Structure
-
-The project is organized to clearly separate concerns while still enabling shared code:
-
-```text
-chaingate/
-├── apps/
-│   ├── backend/        # Server-side API (Node.js / Express / NestJS)
-│   └── frontend/       # Client-side UI (Next.js / React)
-├── packages/           # Shared libraries used by all apps
-│   ├── config/         # Shared ESLint, TSConfig, Prettier configs
-│   └── shared-types/   # Shared TypeScript interfaces and DTOs
-├── docs/               # Architecture docs and diagrams
-├── package.json        # Root dependency management
-└── README.md           # Project overview
+```
+apps/frontend/
+├── src/
+│   ├── components/
+│   │   ├── LoginPage.tsx         # SIWE authentication flow
+│   │   ├── Dashboard.tsx         # Main dashboard container
+│   │   ├── Sidebar.tsx           # Navigation sidebar
+│   │   ├── Router.tsx            # Route management
+│   │   └── dashboard/
+│   │       ├── Overview.tsx      # Stats and analytics
+│   │       ├── SecurityFeed.tsx  # Security audit feed
+│   │       ├── UserManagement.tsx
+│   │       ├── RolesPermissions.tsx
+│   │       └── ApiKeys.tsx
+│   ├── context/
+│   │   └── AuthContext.tsx       # Authentication state
+│   ├── hooks/
+│   │   ├── useAuth.ts
+│   │   └── useAuthContext.ts
+│   ├── types/
+│   │   └── index.ts
+│   ├── utils/
+│   │   ├── api.ts                # Backend API service
+│   │   └── siwe.ts               # SIWE utilities
+│   ├── styles/
+│   │   ├── login.css
+│   │   ├── dashboard-layout.css
+│   │   ├── sidebar.css
+│   │   ├── overview.css
+│   │   ├── security-feed.css
+│   │   ├── user-management.css
+│   │   ├── api-keys.css
+│   │   └── roles-permissions.css
+│   ├── App.tsx
+│   ├── main.tsx
+│   ├── index.css
+│   └── vite-env.d.ts
+├── public/
+├── index.html
+├── package.json
+├── tsconfig.json
+└── vite.config.ts
 ```
 
----
-
-## 🛠 Tech Stack
-
-### Frontend
-
-* Framework: Next.js / React
-* State Management: Zustand / Redux
-* Styling: Tailwind CSS
-
-### Backend
-
-* Runtime / Framework: Node.js (Express or NestJS)
-* Database: PostgreSQL / MongoDB
-* ORM: Prisma / TypeORM
-
-### DevOps & Tooling
-
-* Monorepo Manager: Turborepo / Nx
-* Package Manager: pnpm (recommended)
-* Linting & Formatting: ESLint + Prettier
-
----
-
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 
-* Node.js **v18+**
-* pnpm or yarn (workspace support required)
-* Docker (only if running the database locally)
-
----
+- Node.js 18+
+- MetaMask or compatible Web3 wallet
+- Backend running on `http://localhost:3000`
 
 ### Installation
 
-**1. Clone the repository**
-
-```bash
-git clone https://github.com/your-org/chaingate.git
-cd chaingate
-```
-
-**2. Install dependencies (root)**
-
-This installs dependencies for all apps and packages.
-
-```bash
-# Using pnpm (recommended)
-pnpm install
-
-# Or npm
-npm install
-```
-
-**3. Environment setup**
-
-Duplicate the example environment files:
-
-```bash
-cp apps/backend/.env.example apps/backend/.env
-cp apps/frontend/.env.example apps/frontend/.env
-```
-
----
-
-## 💻 Development Workflow
-
-We use unified root commands for consistency.
-
-| Command         | Description                            |
-| --------------- | -------------------------------------- |
-| `npm run dev`   | Starts frontend and backend together   |
-| `npm run build` | Builds all apps and shared packages    |
-| `npm run lint`  | Runs ESLint across the entire monorepo |
-| `npm run test`  | Runs unit tests for all projects       |
-
-**Tip:** You can work on a single app if needed:
-
 ```bash
 cd apps/frontend
-npm run dev
+pnpm install
 ```
 
----
-
-## 🛡️ Standards & Proper Things To Do
-
-These rules are not optional.
-
----
-
-### 1. Branching Strategy
-
-We follow a **feature-branch workflow**:
-
-* `main` → Production-ready (protected)
-* `develop` → Integration branch
-* `feat/feature-name` → New features
-* `fix/bug-name` → Bug fixes
-
-❌ **Never push directly to `main`.** Always open a Pull Request.
-
----
-
-### 2. Commit Convention
-
-We use **Conventional Commits**.
-
-Allowed types:
-
-* `feat` – New feature
-* `fix` – Bug fix
-* `docs` – Documentation only
-* `style` – Formatting only (no logic changes)
-* `refactor` – Code refactoring
-* `chore` – Tooling or config updates
-
-**Example:**
+### Development
 
 ```bash
-git commit -m "feat(backend): add user authentication endpoint"
+pnpm run dev
 ```
 
----
+The app will be available at `http://localhost:5173` with API requests proxied to `http://localhost:3000`.
 
-### 3. Dependency Management
+### Build
 
-* **Root `package.json`**: tooling only (turbo, husky, prettier)
-* **App-level `package.json`**: app-specific dependencies
+```bash
+pnpm run build
+```
 
-Do not leak frontend dependencies into backend packages (or vice versa).
+Outputs optimized build to `dist/` directory.
 
----
+## Authentication Flow
 
-### 4. Code Quality
+1. **Wallet Connection**: User clicks "Connect Wallet" → MetaMask opens
+2. **Get Nonce**: Frontend requests a nonce from `/api/auth/nonce`
+3. **Sign Message**: Frontend creates SIWE message and requests signature
+4. **Verify**: Frontend sends signed message to `/api/auth/verify`
+5. **JWT Token**: Backend returns JWT token stored in sessionStorage
+6. **Route**: User redirected based on role (admin → dashboard, user → home)
 
-* Run `npm run lint` before pushing
-* Prettier is mandatory (enable *Format on Save*)
-* Avoid circular dependencies between packages
+## API Integration
 
----
+The frontend communicates with the backend at `http://localhost:3000`.
 
-## 🤝 Contributing
+### Key Endpoints
 
-1. Pick a task from Issues or the Kanban board
-2. Create a feature branch
+- `GET /api/auth/nonce` - Get nonce for SIWE message
+- `POST /api/auth/verify` - Verify SIWE signature and get JWT
+- `GET /api/admin/security-events` - Fetch security event feed (admin only)
+- `GET /api/admin/users` - Fetch user list (admin only)
+- `PUT /api/admin/users/:id/role` - Update user role (admin only)
 
-   ```bash
-   git checkout -b feat/amazing-feature
-   ```
-3. Commit following the conventions
-4. Push your branch
+## Authentication State Management
 
-   ```bash
-   git push origin feat/amazing-feature
-   ```
-5. Open a Pull Request targeting `develop`
+Uses React Context (`AuthContext`) for global authentication state:
 
----
+```typescript
+const { user, loading, login, logout, isAuthenticated, isAdmin } = useAuthContext()
+```
 
-If something here blocks development, fix the documentation first—then write code.
+- `user`: Current authenticated user or null
+- `loading`: Initial auth check in progress
+- `login`: Set user and token after authentication
+- `logout`: Clear user and token
+- `isAuthenticated`: Boolean check for auth status
+- `isAdmin`: Boolean check for admin role
+
+## Token Storage
+
+JWT tokens are stored in `sessionStorage` for better security:
+
+- Cleared on browser close
+- Automatically included in API headers via `apiService.getAuthHeader()`
+
+## Environment Variables
+
+Create a `.env.local` file in the frontend directory:
+
+```
+VITE_API_URL=http://localhost:3000
+```
+
+## Security Considerations
+
+- SIWE messages include wallet address, nonce, and chain ID
+- Nonce expires after 5 minutes on backend
+- JWT tokens expire after 24 hours
+- SessionStorage clears on browser close
+- All sensitive operations require valid JWT
+- Admin operations protected by role check on backend
+
+## Development Tips
+
+- Use browser DevTools Console for debug logs
+- Network tab to inspect API calls
+- MetaMask extension for wallet simulation
+- Check backend logs for authentication flow debugging
+
+## Troubleshooting
+
+### "Please install MetaMask"
+- Install MetaMask extension or use another EIP-1193 compatible wallet
+
+### Nonce Expired Error
+- Click "Connect Wallet" again to get a new nonce
+- Ensure backend is running and accessible
+
+### API Errors
+- Check backend is running on port 3000
+- Verify CORS_ALLOWED_ORIGINS includes frontend URL
+- Check JWT_SECRET matches between backend and frontend
+
+## License
+
+MIT

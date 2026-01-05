@@ -46,7 +46,7 @@ async function testHealthCheck() {
   } catch (error) {
     log(`❌ Cannot connect to server: ${error.message}`, 'red');
     log('\nMake sure to start the server first:', 'yellow');
-    log('  npm run dev', 'yellow');
+    log('  pnpm run dev', 'yellow');
     return false;
   }
 }
@@ -246,7 +246,7 @@ async function runTests() {
   const serverRunning = await testHealthCheck();
   
   if (!serverRunning) {
-    log('\n⚠️  Please start the server first: npm run dev\n', 'yellow');
+    log('\n⚠️  Please start the server first: pnpm run dev\n', 'yellow');
     process.exit(1);
   }
   

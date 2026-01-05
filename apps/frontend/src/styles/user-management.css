@@ -1,0 +1,78 @@
+.user-management-page {
+  color: white;
+}
+
+.authors-table-container {
+  background: linear-gradient(135deg, #1a1f3a 0%, #2a2f4a 100%);
+  border: 1px solid #3a3f5a;
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.authors-table-container h3 {
+  margin: 0 0 16px 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.users-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.users-table th {
+  text-align: left;
+  padding: 12px;
+  color: #8892b0;
+  font-size: 12px;
+  font-weight: 600;
+  border-bottom: 1px solid #3a3f5a;
+  text-transform: uppercase;
+}
+
+.users-table td {
+  padding: 12px;
+  border-bottom: 1px solid #2a2f4a;
+  font-size: 13px;
+}
+
+.user-avatar {
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg, #3366ff 0%, #ff6b00 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+  margin-right: 8px;
+}
+
+.role-badge {
+  background: rgba(51, 102, 255, 0.2);
+  color: #3366ff;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.action-btn {
+  background: transparent;
+  border: 1px solid #3a3f5a;
+  color: #8892b0;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  margin-right: 4px;
+  transition: all 0.2s;
+}
+
+.action-btn:hover {
+  border-color: #3366ff;
+  color: #3366ff;
+}

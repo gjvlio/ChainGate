@@ -24,24 +24,24 @@ Your security system now has:
    - Start Docker Desktop
 
 2. **Start Redis:**
-   ```powershell
+   \`\`\`powershell
    docker run -d --name chaingate-redis -p 6379:6379 redis:alpine
-   ```
+   \`\`\`
 
 3. **Verify Redis:**
-   ```powershell
-   npm run check-redis
-   ```
+   \`\`\`powershell
+   pnpm run check-redis
+   \`\`\`
 
 4. **Run Security Tests:**
-   ```powershell
-   npm run test-security
-   ```
+   \`\`\`powershell
+   pnpm run test-security
+   \`\`\`
 
 5. **Run Full Test Suite:**
-   ```powershell
-   npm test
-   ```
+   \`\`\`powershell
+   pnpm test
+   \`\`\`
 
 ---
 
@@ -52,20 +52,20 @@ Your security system now has:
    - Install and start Memurai service
 
 2. **Or use WSL2 with Redis:**
-   ```powershell
+   \`\`\`powershell
    wsl --install
    # After restart:
    wsl
    sudo apt update
    sudo apt install redis-server
    sudo service redis-server start
-   ```
+   \`\`\`
 
 3. **Test:**
-   ```powershell
-   npm run check-redis
-   npm run test-security
-   ```
+   \`\`\`powershell
+   pnpm run check-redis
+   pnpm run test-security
+   \`\`\`
 
 ---
 
@@ -76,17 +76,17 @@ Your security system now has:
    - Redis Labs: https://redis.com/try-free/ (Free 30MB)
 
 2. **Update .env:**
-   ```env
+   \`\`\`env
    REDIS_HOST=your-redis-host.upstash.io
    REDIS_PORT=6379
    REDIS_PASSWORD=your-password
-   ```
+   \`\`\`
 
 3. **Test:**
-   ```powershell
-   npm run check-redis
-   npm run test-security
-   ```
+   \`\`\`powershell
+   pnpm run check-redis
+   pnpm run test-security
+   \`\`\`
 
 ---
 
@@ -94,11 +94,11 @@ Your security system now has:
 
 | Command | Description |
 |---------|-------------|
-| `npm run check-redis` | Verify Redis connection |
-| `npm run test-security` | Run all security tests |
-| `npm test` | Run both checks |
-| `npm start` | Start the server |
-| `npm run dev` | Start with auto-reload |
+| `pnpm run check-redis` | Verify Redis connection |
+| `pnpm run test-security` | Run all security tests |
+| `pnpm test` | Run both checks |
+| `pnpm start` | Start the server |
+| `ppnpm run dev` | Start with auto-reload |
 
 ---
 
@@ -133,7 +133,7 @@ If you want to test without Redis temporarily:
 
 When Redis is running, you should see:
 
-```
+\`\`\`
 ╔════════════════════════════════════════════════════════╗
 ║        🛡️  CHAINGATE SECURITY SYSTEM TESTS  🛡️        ║
 ╚════════════════════════════════════════════════════════╝
@@ -157,7 +157,7 @@ Total Tests: 10
 ❌ Failed: 0
 ⏱️  Time: 1234ms
 📊 Success Rate: 100.0%
-```
+\`\`\`
 
 ---
 
@@ -172,59 +172,59 @@ Your server is now running on `http://localhost:3000` with all security features
 ## 📊 Test Results Log
 
 ### **Test 1: Server Health Check**
-```powershell
+\`\`\`powershell
 Invoke-WebRequest -Uri "http://localhost:3000" -UseBasicParsing
-```
+\`\`\`
 
 **Result: ✅ PASS**
-```
+\`\`\`
 StatusCode        : 200
 StatusDescription : OK
 Content           : Decentralized Access Manager API is running
-```
+\`\`\`
 
 ---
 
 ### **Test 2: Get Nonce Endpoint**
-```powershell
+\`\`\`powershell
 Invoke-RestMethod -Uri "http://localhost:3000/api/auth/nonce"
-```
+\`\`\`
 
 **Result: ✅ PASS**
-```
+\`\`\`
 nonce
 -----
 TTYzlGenvyuTJumce
-```
+\`\`\`
 
 **What it means:** Server is generating valid SIWE nonces for wallet authentication.
 
 ---
 
 ### **Test 3: Protected Route (No JWT)**
-```powershell
+\`\`\`powershell
 Invoke-RestMethod -Uri "http://localhost:3000/api/protected"
-```
+\`\`\`
 
 **Result: ✅ PASS (Correctly Blocked)**
-```
+\`\`\`
 Invoke-RestMethod : {"error":"Authorization token required"}
-```
+\`\`\`
 
 **What it means:** Protected routes are properly secured and require JWT authentication.
 
 ---
 
 ### **Test 4: Rate Limiting (15 Rapid Requests)**
-```powershell
+\`\`\`powershell
 for ($i=1; $i -le 15; $i++) { 
     Invoke-RestMethod -Uri "http://localhost:3000/api/auth/nonce"
     Write-Host "Request $i"
 }
-```
+\`\`\`
 
 **Result: ✅ PASS - All 15 requests succeeded**
-```
+\`\`\`
 Request 1
 Request 2
 Request 3
@@ -257,7 +257,7 @@ oKjfxyM1ezh7vkcRA
 9XAiox0DMdGmLvGz1
 rtWn1emwyzlcNDhIf
 c2qXoGJMsTwzsQKg5
-```
+\`\`\`
 
 **What it means:** Nonce endpoint handles rapid requests. Note: Rate limiting is enforced at verification stage (slower requests trigger limits).
 
@@ -266,13 +266,13 @@ c2qXoGJMsTwzsQKg5
 ## 🔴 Redis Cache Status
 
 ### **Test 5: View All Redis Keys**
-```powershell
+\`\`\`powershell
 docker exec chaingate-redis redis-cli KEYS "*"
-```
+\`\`\`
 
 **Result: ✅ PASS - 48+ Keys Active**
 
-```
+\`\`\`
 Redis Cache Contents:
 ├── Rate Limiting (IP-based)
 │   ├── ratelimit:ip:10.5.5.5
@@ -333,7 +333,7 @@ Redis Cache Contents:
 │
 └── Active Nonces (5-min TTL)
     └── nonce:::1
-```
+\`\`\`
 
 **Analysis:**
 - ✅ **11 Unique IPs tracked** - Rate limiting working
@@ -346,14 +346,14 @@ Redis Cache Contents:
 ---
 
 ### **Test 6: Check IP Rate Limit**
-```powershell
+\`\`\`powershell
 docker exec chaingate-redis redis-cli GET "ratelimit:ip:127.0.0.1"
-```
+\`\`\`
 
 **Result: ✅ PASS - No limit (fresh IP)**
-```
+\`\`\`
 (empty/nil)
-```
+\`\`\`
 
 **What it means:** 127.0.0.1 has no rate limit counter yet (first request from this IP).
 
@@ -380,12 +380,12 @@ docker exec chaingate-redis redis-cli GET "ratelimit:ip:127.0.0.1"
 
 ### **Start Fresh Test Cycle:**
 
-```powershell
+\`\`\`powershell
 # 1. Clear Redis (optional - starts fresh)
 docker exec chaingate-redis redis-cli FLUSHALL
 
 # 2. Start server
-npm run dev
+pnpm run dev
 
 # 3. In another PowerShell window, run tests
 # Test health
@@ -407,7 +407,7 @@ docker exec chaingate-redis redis-cli KEYS "*"
 
 # Check specific limit
 docker exec chaingate-redis redis-cli GET "ratelimit:ip:127.0.0.1"
-```
+\`\`\`
 
 ---
 
@@ -424,29 +424,29 @@ Based on test results:
 ---
 
 
-```powershell
-npm run dev
-```
+\`\`\`powershell
+pnpm run dev
+\`\`\`
 
 ### 2. Get a nonce:
-```powershell
+\`\`\`powershell
 curl http://localhost:3000/api/auth/nonce
-```
+\`\`\`
 
 ### 3. Sign with MetaMask (frontend), then verify:
-```powershell
+\`\`\`powershell
 curl -X POST http://localhost:3000/api/auth/verify `
   -H "Content-Type: application/json" `
   -d '{"message": "...", "signature": "..."}'
-```
+\`\`\`
 
 ### 4. Check rate limiting (spam requests):
-```powershell
+\`\`\`powershell
 for ($i=1; $i -le 15; $i++) {
   curl http://localhost:3000/api/auth/nonce
   Write-Host "Request $i"
 }
-```
+\`\`\`
 
 ---
 
@@ -457,9 +457,9 @@ Now that all 10 security tests are passing at **100%** success rate, proceed wit
 ### **1. Live Integration Testing** (Priority: HIGH)
 Verify the actual SIWE authentication flow works end-to-end:
 
-```powershell
+\`\`\`powershell
 # Start the server
-npm run dev
+pnpm run dev
 
 # In another terminal, test the authentication flow
 # Option A: Use the provided test-api.js script
@@ -481,7 +481,7 @@ Invoke-RestMethod -Uri "http://localhost:3000/api/auth/verify" `
   -Method Post `
   -Headers @{"Content-Type"="application/json"} `
   -Body $verifyPayload
-```
+\`\`\`
 
 **Expected Results:**
 - ✅ JWT token issued for valid signatures
@@ -494,7 +494,7 @@ Invoke-RestMethod -Uri "http://localhost:3000/api/auth/verify" `
 ### **2. Update Documentation** (Priority: HIGH)
 Keep your team informed:
 
-```powershell
+\`\`\`powershell
 # 1. Add these results to TESTING.md (THIS FILE):
 #    - Add "Next Steps" section (DONE ✓)
 #    - Record final 100% test pass rate
@@ -511,7 +511,7 @@ Keep your team informed:
 #    - Add "Testing" section linking to TESTING.md
 #    - Add "Deployment" section
 #    - Document security features overview
-```
+\`\`\`
 
 **Files to Update:**
 - [TESTING.md](TESTING.md) - Add deployment checklist ↓
@@ -525,7 +525,7 @@ Keep your team informed:
 
 **Before going to production, prepare:**
 
-```powershell
+\`\`\`powershell
 # 1. Set up Cloud Redis (one-time setup)
 #    Options:
 #    - Upstash (https://upstash.com/) - Free tier available
@@ -549,13 +549,13 @@ NODE_ENV=production
 #    ☐ Secrets in secure vault
 #    ☐ Monitoring configured
 #    ☐ Backup strategy defined
-```
+\`\`\`
 
 ---
 
 ### **4. Production Hardening** (Priority: MEDIUM)
 
-```javascript
+\`\`\`javascript
 // Add to services/aiSecurity.js or new monitoring module:
 
 // 1. Request/Response Logging for Audit Trail
@@ -577,10 +577,10 @@ NODE_ENV=production
 //    - Adjust RATE_LIMIT values based on usage
 //    - Adjust risk scoring thresholds
 //    - Enable/disable checks based on actual data
-```
+\`\`\`
 
 **Example Webhook Alert:**
-```javascript
+\`\`\`javascript
 // When multiple blocks detected, send alert
 if (blockedAttempts > 5 && timeWindow < 1hour) {
   await sendSecurityAlert({
@@ -591,13 +591,13 @@ if (blockedAttempts > 5 && timeWindow < 1hour) {
     action: "Automatically blacklisted for 24h"
   });
 }
-```
+\`\`\`
 
 ---
 
 ### **5. Monitoring & Alerting** (Priority: LOW)
 
-```powershell
+\`\`\`powershell
 # 1. Set up Prometheus metrics export
 #    - Track: blocked logins, rate limits hit, bot attempts
 #    - Track: cache hit rate, Redis latency
@@ -614,13 +614,13 @@ if (blockedAttempts > 5 && timeWindow < 1hour) {
 #    - Alert if >10 IPs blacklisted/hour
 #    - Alert if Redis latency >100ms
 #    - Alert if cache hit rate <80%
-```
+\`\`\`
 
 ---
 
 ## 📋 Production Deployment Checklist
 
-```
+\`\`\`
 TESTING & VALIDATION
 ☐ All 10 security tests passing (100%)
 ☐ Load testing completed (1000+ concurrent requests)
@@ -669,7 +669,7 @@ DEPLOYMENT
 ☐ Health checks passing
 ☐ Real transactions tested
 ☐ Monitoring active
-```
+\`\`\`
 
 ---
 
@@ -704,8 +704,8 @@ DEPLOYMENT
 ## 📝 Next Steps
 
 1. ✅ Install Redis (Docker recommended)
-2. ✅ Run `npm run check-redis`
-3. ✅ Run `npm run test-security`
+2. ✅ Run `pnpm run check-redis`
+3. ✅ Run `pnpm run test-security`
 4. ✅ Update .env with your Supabase credentials
 5. ✅ Test with real wallet signatures
 6. ✅ Deploy to production with cloud Redis
@@ -715,7 +715,7 @@ DEPLOYMENT
 ## 🎯 Security Features in Action
 
 ### Example: Bot Blocked
-```json
+\`\`\`json
 {
   "riskScore": 95,
   "status": "BLOCK",
@@ -726,20 +726,20 @@ DEPLOYMENT
     "rateLimits": { "ip": { "remaining": 8 } }
   }
 }
-```
+\`\`\`
 
 ### Example: Rate Limited
-```json
+\`\`\`json
 {
   "riskScore": 100,
   "status": "BLOCK",
   "reasons": ["Too many login attempts from IP (11/10)"],
   "details": { "resetIn": 847 }
 }
-```
+\`\`\`
 
 ### Example: Allowed
-```json
+\`\`\`json
 {
   "riskScore": 20,
   "status": "ALLOW",
@@ -750,7 +750,7 @@ DEPLOYMENT
     "isKnownDevice": false
   }
 }
-```
+\`\`\`
 
 ---
 

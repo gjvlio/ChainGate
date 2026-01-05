@@ -1,196 +1,206 @@
-# ChainGate 🔗
+# ChainGate - Passwordless OAuth 2.0 Middleware
 
-> **A unified monorepo for the ChainGate platform.**
+A secure, passwordless authentication middleware using Ethereum wallets and an AI-driven security engine. ChainGate enables developers to integrate blockchain-based authentication into their applications via OAuth 2.0.
 
-![Project Status](https://img.shields.io/badge/status-active-success)
-![License](https://img.shields.io/badge/license-MIT-blue)
+## Features
 
----
+- ✅ **OAuth 2.0 Authorization Server** - Full OAuth 2.0 implementation for third-party apps
+- ✅ **Sign-In with Ethereum (SIWE)** - Passwordless authentication using wallet signatures
+- ✅ **AI Security Engine** - Real-time threat detection and bot prevention
+- ✅ **Developer Dashboard** - Manage OAuth applications and view security analytics
+- ✅ **Demo Client** - Example integration for testing the OAuth flow
+- ✅ **Real-time Analytics** - Security feed with blocked attempts and threat metrics
 
-## 📖 About the Project
-
-**ChainGate** is a **decentralized Web3 platform** focused on secure blockchain interactions, wallet-based authentication, and scalable on-chain/off-chain integrations.
-
-This repository is a **monorepo** managed with a workspace-based tool (e.g., **Turborepo / Nx**). It contains frontend and backend applications, plus shared packages to enforce consistency and reduce duplication across the stack.
-
----
-
-## 📂 Repository Structure
-
-The project is organized to clearly separate concerns while still enabling shared code:
-
-```text
-chaingate/
-├── apps/
-│   ├── backend/        # Server-side API (Node.js / Express / NestJS)
-│   └── frontend/       # Client-side UI (Next.js / React)
-├── packages/           # Shared libraries used by all apps
-│   ├── config/         # Shared ESLint, TSConfig, Prettier configs
-│   └── shared-types/   # Shared TypeScript interfaces and DTOs
-├── docs/               # Architecture docs and diagrams
-├── package.json        # Root dependency management
-└── README.md           # Project overview
-```
-
----
-
-## 🛠 Tech Stack
-
-### Frontend
-
-* Framework: Next.js / React
-* State Management: Zustand / Redux
-* Styling: Tailwind CSS
-
-### Backend
-
-* Runtime / Framework: Node.js (Express or NestJS)
-* Database: PostgreSQL / MongoDB
-* ORM: Prisma / TypeORM
-
-### DevOps & Tooling
-
-* Monorepo Manager: Turborepo / Nx
-* Package Manager: pnpm (recommended)
-* Linting & Formatting: ESLint + Prettier
-
----
-
-## 🚀 Getting Started
+## Quick Start
 
 ### Prerequisites
 
-* Node.js **v18+**
-* pnpm or yarn (workspace support required)
-* Docker (only if running the database locally)
+- Node.js 18+ installed
+- `pnpm` package manager
+- Redis running locally (`redis-server`)
+- Supabase account with database configured
+- MetaMask browser extension
 
----
-
-### Installation
-
-**1. Clone the repository**
+### 1. Install Dependencies
 
 ```bash
-git clone https://github.com/your-org/chaingate.git
-cd chaingate
-```
-
-**2. Install dependencies (root)**
-
-This installs dependencies for all apps and packages.
-
-```bash
-# Using pnpm (recommended)
 pnpm install
-
-# Or npm
-npm install
 ```
 
-**3. Environment setup**
+### 2. Configure Environment
 
-Duplicate the example environment files:
+Create `apps/backend/.env`:
+```env
+SUPABASE_URL=your_supabase_url
+SUPABASE_SERVICE_KEY=your_service_key
+REDIS_URL=redis://localhost:6379
+JWT_SECRET=your_jwt_secret
+FRONTEND_URL=http://localhost:5173
+```
 
+### 3. Setup Database
+
+Run this SQL in your Supabase SQL Editor:
+
+```sql
+CREATE TABLE IF NOT EXISTS applications (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    client_id TEXT UNIQUE NOT NULL,
+    client_secret TEXT NOT NULL,
+    name TEXT NOT NULL,
+    redirect_uris TEXT[] NOT NULL,
+    owner_wallet TEXT NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX idx_applications_client_id ON applications(client_id);
+```
+
+### 4. Start Services
+
+**Terminal 1 - Backend:**
 ```bash
-cp apps/backend/.env.example apps/backend/.env
-cp apps/frontend/.env.example apps/frontend/.env
+cd apps/backend
+pnpm start
 ```
 
----
-
-## 💻 Development Workflow
-
-We use unified root commands for consistency.
-
-| Command         | Description                            |
-| --------------- | -------------------------------------- |
-| `npm run dev`   | Starts frontend and backend together   |
-| `npm run build` | Builds all apps and shared packages    |
-| `npm run lint`  | Runs ESLint across the entire monorepo |
-| `npm run test`  | Runs unit tests for all projects       |
-
-**Tip:** You can work on a single app if needed:
-
+**Terminal 2 - Frontend:**
 ```bash
 cd apps/frontend
-npm run dev
+pnpm dev
 ```
 
----
+**Frontend:** http://localhost:5173
 
-## 🛡️ Standards & Proper Things To Do
+## OAuth Flow Guide
 
-These rules are not optional.
+### Register Your Application
 
----
+1. Go to **ChainGate Dashboard** (http://localhost:5173/admin)
+2. Sign in with your Ethereum wallet
+3. Navigate to **My Apps** in the sidebar
+4. Click **Create New Application**
+5. Enter:
+   - **Name**: Your app name (e.g., "Demo Shop")
+   - **Redirect URI**: Your callback URL (e.g., `http://localhost:4000/callback`)
+6. Copy the **Client ID** and **Client Secret**
 
-### 1. Branching Strategy
+### Test OAuth Flow with Demo Client
 
-We follow a **feature-branch workflow**:
+1. Configure the demo client:
+   ```bash
+   cd apps/demo-client
+   cp .env.example .env
+   # Edit .env with your Client ID and Secret
+   ```
 
-* `main` → Production-ready (protected)
-* `develop` → Integration branch
-* `feat/feature-name` → New features
-* `fix/bug-name` → Bug fixes
+2. Start the demo client:
+   ```bash
+   pnpm install
+   pnpm start
+   ```
 
-❌ **Never push directly to `main`.** Always open a Pull Request.
+3. Visit http://localhost:4000
+4. Click "Login with ChainGate"
+5. Authorize with your wallet
+6. Get redirected back with your profile!
 
----
+## Security System
 
-### 2. Commit Convention
+### Test the AI Security Engine
 
-We use **Conventional Commits**.
-
-Allowed types:
-
-* `feat` – New feature
-* `fix` – Bug fix
-* `docs` – Documentation only
-* `style` – Formatting only (no logic changes)
-* `refactor` – Code refactoring
-* `chore` – Tooling or config updates
-
-**Example:**
+Run the attack simulation to see security features in action:
 
 ```bash
-git commit -m "feat(backend): add user authentication endpoint"
+node apps/backend/scripts/simulate-attack.js
 ```
 
----
+This will:
+- Create a legitimate user registration
+- Simulate a bot attack with malicious User-Agent
+- Get blocked by the security system
+- Log the event in the dashboard
 
-### 3. Dependency Management
+Check your **Dashboard → Security Feed** to see the blocked attempt!
 
-* **Root `package.json`**: tooling only (turbo, husky, prettier)
-* **App-level `package.json`**: app-specific dependencies
+## Project Structure
 
-Do not leak frontend dependencies into backend packages (or vice versa).
+```
+apps/
+├── backend/              # Express.js OAuth server
+│   ├── routes/
+│   │   ├── auth.js      # SIWE authentication
+│   │   ├── oauth.js     # OAuth 2.0 endpoints
+│   │   ├── apps.js      # Application management
+│   │   └── analytics.js # Dashboard analytics
+│   ├── services/
+│   │   └── aiSecurity.js # AI threat detection
+│   └── scripts/
+│       └── simulate-attack.js # Security testing
+│
+├── frontend/             # React dashboard
+│   └── src/
+│       └── components/
+│           ├── LoginPage.tsx
+│           └── dashboard/
+│               ├── Overview.tsx
+│               ├── MyApps.tsx
+│               └── SecurityFeed.tsx
+│
+└── demo-client/          # OAuth integration example
+    └── server.js         # Express demo app
+```
 
----
+## API Endpoints
 
-### 4. Code Quality
+### OAuth 2.0
+- `GET /api/oauth/authorize` - Initiate OAuth flow
+- `POST /api/oauth/token` - Exchange code for token
+- `GET /api/oauth/userinfo` - Get user profile
 
-* Run `npm run lint` before pushing
-* Prettier is mandatory (enable *Format on Save*)
-* Avoid circular dependencies between packages
+### Authentication
+- `GET /api/auth/nonce` - Get signing nonce
+- `POST /api/auth/verify` - Verify SIWE signature
 
----
+### Application Management
+- `GET /api/apps` - List your apps
+- `POST /api/apps` - Register new app
 
-## 🤝 Contributing
+### Analytics
+- `GET /api/analytics/overview` - Dashboard stats
+- `GET /api/analytics/feed` - Security event logs
 
-1. Pick a task from Issues or the Kanban board
-2. Create a feature branch
+## Tech Stack
 
-   ```bash
-   git checkout -b feat/amazing-feature
-   ```
-3. Commit following the conventions
-4. Push your branch
+- **Backend**: Express.js, Node.js
+- **Frontend**: React, TypeScript, Vite
+- **Database**: Supabase (PostgreSQL)
+- **Cache**: Redis
+- **Auth**: SIWE (Sign-In with Ethereum)
+- **Web3**: ethers.js
+- **Security**: Custom AI risk scoring engine
 
-   ```bash
-   git push origin feat/amazing-feature
-   ```
-5. Open a Pull Request targeting `develop`
+## Troubleshooting
 
----
+### Backend won't start
+- Ensure Redis is running: `redis-server`
+- Check Supabase credentials in `.env`
+- Verify port 3000 is available
 
-If something here blocks development, fix the documentation first—then write code.
+### Frontend won't start
+- Check port 5173 is available
+- Clear cache: `rm -rf node_modules && pnpm install`
+
+### OAuth flow fails
+- Verify redirect URI matches exactly (including protocol and port)
+- Check Client ID and Secret are correct
+- Ensure backend is running and accessible
+
+### MetaMask not connecting
+- Install MetaMask browser extension
+- Refresh the page
+- Check browser console for errors
+
+## License
+
+MIT
