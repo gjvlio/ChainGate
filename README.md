@@ -38,25 +38,7 @@ JWT_SECRET=your_jwt_secret
 FRONTEND_URL=http://localhost:5173
 ```
 
-### 3. Setup Database
-
-Run this SQL in your Supabase SQL Editor:
-
-```sql
-CREATE TABLE IF NOT EXISTS applications (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    client_id TEXT UNIQUE NOT NULL,
-    client_secret TEXT NOT NULL,
-    name TEXT NOT NULL,
-    redirect_uris TEXT[] NOT NULL,
-    owner_wallet TEXT NOT NULL,
-    created_at TIMESTAMPTZ DEFAULT NOW()
-);
-
-CREATE INDEX idx_applications_client_id ON applications(client_id);
-```
-
-### 4. Start Services
+### 3. Start Services
 
 **Terminal 1 - Backend:**
 ```bash
